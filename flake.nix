@@ -51,18 +51,23 @@
         platforms = builtins.attrNames kacheArtifacts;
       };
     };
-  in {
-    packages.default = pkgs.rustPlatform.buildRustPackage {
+    ush = pkgs.rustPlatform.buildRustPackage {
       pname = "ush";
       version = packageVersion;
       src = ./.;
       cargoLock.lockFile = ./Cargo.lock;
       cargoBuildFlags = [ "-p" "ush" "-p" "ush_lsp" ];
+      doCheck = false;
       nativeCheckInputs = [ pkgs.python3 pkgs.git pkgs.bash pkgs.zsh pkgs.curl pkgs.file pkgs.jq pkgs.perl pkgs.unixtools.ps ];
       preCheck = "export HOME=$TMPDIR/ush-test-home; mkdir -p $HOME";
       cargoTestFlags = [ "--workspace" ];
       checkType = "debug";
     };
+  in {
+    packages.default = ush;
+    checks.default = ush.overrideAttrs (_: {
+      doCheck = true;
+    });
     packages.kache = kache;
     devShells.default = pkgs.mkShell {
       packages = with pkgs; [ cargo rustc rustfmt clippy kache pkg-config nodejs shellcheck python3 jq curl file git perl unixtools.ps bash zsh gh tynix.packages.${system}.default ];
