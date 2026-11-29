@@ -1,7 +1,9 @@
+mod support;
+
 use std::{
     fs,
     io::Write,
-    process::{Command, Output, Stdio},
+    process::{Output, Stdio},
 };
 use tempfile::tempdir;
 use ush_compiler::{ShellTarget, UshCompiler};
@@ -14,7 +16,12 @@ fn each_shell(mut check: impl FnMut(&str, ShellTarget)) {
         ("bash", ShellTarget::Bash),
         ("zsh", ShellTarget::Zsh),
     ] {
-        if Command::new(shell).arg("-c").arg(":").status().is_ok() {
+        if support::shell::command(shell)
+            .arg("-c")
+            .arg(":")
+            .status()
+            .is_ok()
+        {
             ran += 1;
             check(shell, target);
         }
@@ -42,7 +49,7 @@ fn run(shell: &str, target: ShellTarget, source: &str, input: &[u8]) -> Output {
         "portable code must stand alone"
     );
     fs::write(&script, generated).unwrap();
-    let mut child = Command::new(shell)
+    let mut child = support::shell::command(shell)
         .arg(script)
         .current_dir(dir.path())
         .env("USH_RUNTIME", "/missing/runtime")

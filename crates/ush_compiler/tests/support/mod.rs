@@ -3,6 +3,7 @@
 //! observable behaviour rather than generated text.
 
 pub mod modules;
+pub mod shell;
 
 use std::{fs, process::Command};
 
@@ -64,7 +65,7 @@ pub fn each_shell(mut check: impl FnMut(&str, ush_compiler::ShellTarget)) {
         ("bash", ShellTarget::Bash),
         ("zsh", ShellTarget::Zsh),
     ] {
-        if Command::new(shell).arg("-c").arg(":").status().is_ok() {
+        if shell::command(shell).arg("-c").arg(":").status().is_ok() {
             ran += 1;
             check(shell, target);
         }
@@ -100,11 +101,7 @@ pub fn run_with_sigpipe(
     fs::write(&script, compiled).expect("write script");
     // A signal ignored on entry stays ignored in a non-interactive shell,
     // as SIGPIPE is under some CI runners.
-    let mut command = Command::new(shell);
-    if ignore_sigpipe {
-        command.args(["-c", "trap '' PIPE; exec \"$0\" \"$1\"", shell]);
-    }
-    let output = command
+    let output = shell::with_sigpipe(shell, ignore_sigpipe)
         .arg(&script)
         .current_dir(dir)
         .output()
