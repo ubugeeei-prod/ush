@@ -10,8 +10,13 @@ project adheres to [Semantic Versioning][semver].
 
 ## [Unreleased]
 
+## [0.20.2] — 2026-11-30
+
 ### Fixed
 
+- Nix package installs build only the release binaries. The workspace test
+  suite runs separately through `nix flake check`, avoiding a debug test
+  build during `nix build` and `nix profile install`.
 - Compiler tests start zsh with startup configuration disabled, preserving the
   tools supplied by Nix check inputs on nix-darwin. This also applies when a
   test starts a second shell to inherit an ignored SIGPIPE.
@@ -709,7 +714,8 @@ for the full diff.
 For 0.6.0 and earlier, refer to the
 [GitHub releases page](https://github.com/ubugeeei/ush/releases).
 
-[Unreleased]: https://github.com/ubugeeei-prod/ush/compare/v0.20.1...HEAD
+[Unreleased]: https://github.com/ubugeeei-prod/ush/compare/v0.20.2...HEAD
+[0.20.2]: https://github.com/ubugeeei-prod/ush/compare/v0.20.1...v0.20.2
 [0.20.1]: https://github.com/ubugeeei-prod/ush/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/ubugeeei-prod/ush/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/ubugeeei-prod/ush/compare/v0.18.0...v0.19.0
