@@ -25,12 +25,14 @@ pub(crate) struct Linked {
 }
 
 pub(crate) fn link(root: &str, loader: &mut dyn ModuleLoader) -> Result<Linked> {
-    let program = parse_file(root, FileRole::Script)?;
+    let in_root = |error| space::relocate(error, |_| None);
+    let program = parse_file(root, FileRole::Script).map_err(in_root)?;
     let mut space = SourceSpace::default();
     if !program.iter().any(|s| matches!(s.kind, S::Module(_))) {
         // Without modules the script is resolved on its own, as before.
         space.push(root, String::new(), String::new(), 0);
-        let mut program = crate::imports::resolve_file(program, &Scope::default())?;
+        let mut program =
+            crate::imports::resolve_file(program, &Scope::default()).map_err(in_root)?;
         resolve_rows(&mut program)?;
         return Ok(Linked { program, space });
     }
@@ -215,7 +217,7 @@ impl Linker<'_> {
     /// Names the module file and line of an error raised while reading it.
     fn locate(&self, index: usize, error: Error) -> Error {
         if index == 0 {
-            return error;
+            return space::relocate(error, |_| None);
         }
         let file = self.space.file(index);
         space::relocate(error, |line| Some(SourceSpace::describe(file, line)))

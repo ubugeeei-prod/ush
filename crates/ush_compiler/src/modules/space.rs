@@ -77,8 +77,7 @@ impl SourceSpace {
     }
 
     /// Rewrites the innermost position of a compile error into the module
-    /// file and line it came from. Errors located in the root keep their
-    /// text.
+    /// file and line it came from, or into the root line it names.
     pub(crate) fn render_error(&self, error: Error) -> Error {
         relocate(error, |line| {
             self.locate(line)
@@ -97,17 +96,23 @@ pub(crate) fn locate(modules: &[SourceFile], line: usize) -> Option<(&SourceFile
     (line <= file.base + file.lines).then(|| (file, line - file.base))
 }
 
-/// Replaces `line N` segments of an error with `locate(N)`'s rendering,
-/// using the innermost one that `locate` claims and dropping the rest.
+/// Replaces the `line N` segments of an error, one per enclosing
+/// statement, with a single location: `locate(N)`'s rendering of the
+/// innermost one it claims, or else the innermost `line N` as is.
 /// The result is one message, so `Display` shows the whole chain.
 pub(crate) fn relocate(error: Error, locate: impl Fn(usize) -> Option<String>) -> Error {
     let rendered = format!("{error:#}");
     let segments = rendered.split(": ").collect::<Vec<_>>();
     let position = |segment: &str| segment.strip_prefix("line ")?.parse::<usize>().ok();
+    let innermost = || {
+        let line = segments.iter().rev().find_map(|s| position(s))?;
+        Some(format!("line {line}"))
+    };
     let Some(location) = segments
         .iter()
         .rev()
         .find_map(|segment| locate(position(segment)?))
+        .or_else(innermost)
     else {
         return anyhow!("{rendered}");
     };
@@ -161,7 +166,9 @@ mod tests {
             format!("{:#}", space.render_error(error)),
             "line 1: lib/a.ush: line 2: unknown function: g"
         );
-        let root = anyhow!("unknown function: g").context("line 2");
+        let root = anyhow!("unknown function: g")
+            .context("line 2")
+            .context("line 1");
         assert_eq!(
             format!("{:#}", space.render_error(root)),
             "line 2: unknown function: g"

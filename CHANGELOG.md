@@ -38,6 +38,11 @@ project adheres to [Semantic Versioning][semver].
   script is now its argument, as in `sh` and `bash`, including `--` and
   flags such as `--plain` or `--version`; options before the script still
   apply to `ush`.
+- A compile error inside a block of the root script named every enclosing
+  statement as well, so running a script printed `line 6: line 7: unknown
+  function: …` for a call on line 7 of a `for` loop that starts on line 6.
+  Every compile error now names only the innermost line, as `ush check` and
+  errors inside modules already did.
 
 ## [0.20.2] — 2026-11-30
 
