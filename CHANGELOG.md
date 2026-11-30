@@ -23,6 +23,9 @@ project adheres to [Semantic Versioning][semver].
   encodes such a value without asking for it to be generated. It now asks for
   it, and a failed encoding stops the script instead of comparing two empty
   words.
+- The std runtime tests of the `ush` CLI ran compiled programs under zsh with
+  its startup configuration, so on nix-darwin they could lose the tools on
+  PATH as the compiler tests did. They now start zsh the same way.
 
 ## [0.20.2] — 2026-11-30
 
