@@ -10,6 +10,14 @@ project adheres to [Semantic Versioning][semver].
 
 ## [Unreleased]
 
+### Fixed
+
+- Text after the closing bracket of a method call, a tuple variant or a
+  struct variant was silently dropped: `let c = xs.len() - 1` set `c` to
+  the length, and `ush check` passed. The language has no `-` or `*`
+  operator, so such an expression is now rejected at compile time, as
+  `5 - 1` already was.
+
 ## [0.20.2] — 2026-11-30
 
 ### Fixed
