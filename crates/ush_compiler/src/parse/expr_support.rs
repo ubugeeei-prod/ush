@@ -1,6 +1,6 @@
 use alloc::boxed::Box;
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 
 use super::{
     super::ast::{Expr, MethodCall},
@@ -36,7 +36,7 @@ pub(super) fn parse_member_chain(source: &str) -> Result<Option<Expr>> {
         let name = if !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_digit()) {
             name.into()
         } else {
-            parse_identifier(name)?
+            parse_identifier(name).map_err(|_| anyhow!("unsupported expression: {source}"))?
         };
         expr = Expr::Field {
             base: Box::new(expr),

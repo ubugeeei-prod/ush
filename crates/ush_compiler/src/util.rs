@@ -1,6 +1,6 @@
 use alloc::{boxed::Box, string::ToString};
 
-use memchr::{memchr, memmem, memrchr};
+use memchr::{memchr, memmem};
 use phf::phf_map;
 
 use super::ast::Type;
@@ -151,19 +151,19 @@ pub(crate) fn path_tail(source: &str) -> Option<&str> {
 }
 
 pub(crate) fn parse_paren_body(source: &str) -> Option<(&str, &str)> {
-    let open = memchr(b'(', source.as_bytes())?;
-    let close = memrchr(b')', source.as_bytes())?;
-    // `then_some` would slice eagerly, and a `)` before the first `(`
-    // makes that range backwards.
-    (close > open).then(|| (source[..open].trim(), source[open + 1..close].trim()))
+    delimited_body(source, b'(', ')')
 }
 
 pub(crate) fn parse_brace_body(source: &str) -> Option<(&str, &str)> {
-    let open = memchr(b'{', source.as_bytes())?;
-    let close = memrchr(b'}', source.as_bytes())?;
-    // `then_some` would slice eagerly, and a `}` that comes before
-    // its `{` — as in `} with log {` — makes that range backwards.
-    (close > open).then(|| (source[..open].trim(), source[open + 1..close].trim()))
+    delimited_body(source, b'{', '}')
+}
+
+// Splits `head(body)` only when the closing delimiter ends `source`, so
+// text after it, as in `xs.len() - 1`, is never silently dropped.
+fn delimited_body(source: &str, open: u8, close: char) -> Option<(&str, &str)> {
+    let body = source.trim_end().strip_suffix(close)?;
+    let start = memchr(open, body.as_bytes())?;
+    Some((body[..start].trim(), body[start + 1..].trim()))
 }
 
 pub(crate) fn parse_string_literal(source: &str) -> Option<String> {
