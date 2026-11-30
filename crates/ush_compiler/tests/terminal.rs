@@ -1,3 +1,5 @@
+mod support;
+
 use std::{fs, process::Command};
 use tempfile::tempdir;
 use ush_compiler::{ShellTarget, UshCompiler};
@@ -10,7 +12,12 @@ fn terminal_queries_see_stdout_before_capturing_the_result() {
         ("bash", ShellTarget::Bash),
         ("zsh", ShellTarget::Zsh),
     ] {
-        if Command::new(shell).arg("-c").arg(":").status().is_err() {
+        if support::shell::command(shell)
+            .arg("-c")
+            .arg(":")
+            .status()
+            .is_err()
+        {
             continue;
         }
         ran += 1;
@@ -46,7 +53,7 @@ print "passed"
 import os, pty, select, subprocess, sys
 master, slave = pty.openpty()
 try:
-    result = subprocess.run([sys.argv[1], sys.argv[2]], stdin=subprocess.DEVNULL,
+    result = subprocess.run(sys.argv[1:], stdin=subprocess.DEVNULL,
                             stdout=slave, stderr=subprocess.PIPE, timeout=20)
     assert result.returncode == 0, result.stderr.decode()
     assert select.select([master], [], [], 5)[0], "no terminal output"
@@ -57,7 +64,8 @@ finally:
     os.close(master)
 "#,
             )
-            .arg(shell)
+            .arg(support::shell::command(shell).get_program())
+            .args(support::shell::command(shell).get_args())
             .arg(&script)
             .output()
             .unwrap();

@@ -156,7 +156,7 @@ fn a_handled_signal_runs_the_deferred_blocks() {
         fs::write(dir.path().join("program.sh"), compiled).unwrap();
         // A terminal sends Ctrl-C to the whole process group; do the same
         // with TERM, so the running `sleep` ends too.
-        let mut child = Command::new(shell)
+        let mut child = support::shell::command(shell)
             .arg("program.sh")
             .current_dir(dir.path())
             .process_group(0)

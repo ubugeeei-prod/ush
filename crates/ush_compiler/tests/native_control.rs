@@ -1,4 +1,6 @@
-use std::{fs, process::Command};
+mod support;
+
+use std::fs;
 use tempfile::tempdir;
 use ush_compiler::{ShellTarget, UshCompiler};
 
@@ -17,7 +19,7 @@ fn run(shell: &str, source: &str, help: bool) -> std::process::Output {
             .unwrap(),
     )
     .unwrap();
-    let mut command = Command::new(shell);
+    let mut command = support::shell::command(shell);
     command.arg(script).current_dir(dir.path());
     if help {
         command
@@ -49,7 +51,11 @@ fn mixed_boolean_conditions_follow_source_precedence_and_short_circuit() {
     source.push_str("fn crash() -> Bool / unknown, stderr {\n fail 23 \"must not run\"\n}\nif true || crash && false {\n print \"short-circuit\"\n}\n");
     expected.push_str("short-circuit\n");
     for shell in ["sh", "bash", "zsh"] {
-        if Command::new(shell).arg("--version").output().is_err() {
+        if support::shell::command(shell)
+            .arg("--version")
+            .output()
+            .is_err()
+        {
             continue;
         }
         let result = run(shell, &source, false);
@@ -76,7 +82,11 @@ fn compare() -> Int / unknown, stderr, stdout {
 print compare
 "#;
     for shell in ["sh", "bash", "zsh"] {
-        if Command::new(shell).arg("--version").output().is_err() {
+        if support::shell::command(shell)
+            .arg("--version")
+            .output()
+            .is_err()
+        {
             continue;
         }
         let result = run(shell, source, false);
@@ -104,7 +114,11 @@ if arg 0 == "--help" {
 print nested
 "#;
     for shell in ["sh", "bash", "zsh"] {
-        if Command::new(shell).arg("--version").output().is_err() {
+        if support::shell::command(shell)
+            .arg("--version")
+            .output()
+            .is_err()
+        {
             continue;
         }
         let result = run(shell, source, true);

@@ -10,6 +10,12 @@ project adheres to [Semantic Versioning][semver].
 
 ## [Unreleased]
 
+### Fixed
+
+- Compiler tests start zsh with startup configuration disabled, preserving the
+  tools supplied by Nix check inputs on nix-darwin. This also applies when a
+  test starts a second shell to inherit an ignored SIGPIPE.
+
 ## [0.20.1] — 2026-11-27
 
 ### Fixed

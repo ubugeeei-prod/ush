@@ -1,5 +1,5 @@
 mod support;
-use std::{fs, process::Command};
+use std::fs;
 use tempfile::tempdir;
 use ush_compiler::{ShellTarget, UshCompiler};
 
@@ -11,7 +11,11 @@ fn argv_and_process_calls_preserve_literal_bytes_on_every_available_shell() {
         ("bash", ShellTarget::Bash),
         ("zsh", ShellTarget::Zsh),
     ] {
-        if Command::new(shell).arg("--version").output().is_err() {
+        if support::shell::command(shell)
+            .arg("--version")
+            .output()
+            .is_err()
+        {
             continue;
         }
         ran += 1;
@@ -57,7 +61,7 @@ print "passed"
                 .unwrap(),
         )
         .unwrap();
-        let result = Command::new(shell)
+        let result = support::shell::command(shell)
             .arg(script)
             .args(["--help", "a b'\"$PATH;*\n日本語", ""])
             .current_dir(dir.path())
