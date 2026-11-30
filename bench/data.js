@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796003564131,
+  "lastUpdate": 1796003913729,
   "repoUrl": "https://github.com/ubugeeei-prod/ush",
   "entries": {
     "Criterion microbenchmarks": [
@@ -8423,6 +8423,156 @@ window.BENCHMARK_DATA = {
             "name": "compile typed shell interop",
             "value": 140539,
             "range": "± 2272",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "1560508+ryoppippi@users.noreply.github.com",
+            "name": "ryoppippi",
+            "username": "ryoppippi"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "38098ce3bd106929a0d164883c4d574ee7bb9255",
+          "message": "fix(test): start zsh without startup files in the std runtime tests (#209)\n\nRoute the CLI std runtime tests through a zsh -f launcher, as #203 did for the compiler tests, so nix-darwin's /etc/zshenv cannot replace PATH. Refs #202.",
+          "timestamp": "2026-11-30T10:33:38+09:00",
+          "tree_id": "8ac5dca62de9879d3d3a07b8afd0beeedc9f59d1",
+          "url": "https://github.com/ubugeeei-prod/ush/commit/38098ce3bd106929a0d164883c4d574ee7bb9255"
+        },
+        "date": 1796003912954,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "parse pipeline with helper",
+            "value": 1521,
+            "range": "± 119",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/bare command",
+            "value": 243,
+            "range": "± 4",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/command with flags",
+            "value": 767,
+            "range": "± 19",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/long argument list",
+            "value": 1232,
+            "range": "± 15",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/assignments",
+            "value": 1214,
+            "range": "± 9",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/quoted arguments",
+            "value": 1135,
+            "range": "± 51",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse fallback line/redirect",
+            "value": 200,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse fallback line/command substitution",
+            "value": 136,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse fallback line/shell keyword",
+            "value": 238,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse fallback line/subshell",
+            "value": 121,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse and-or list/boolean chain",
+            "value": 1286,
+            "range": "± 25",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse and-or list/sequence",
+            "value": 1150,
+            "range": "± 6",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse and-or list/or fallback",
+            "value": 1090,
+            "range": "± 9",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse with alias table",
+            "value": 816,
+            "range": "± 16",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse long pipeline",
+            "value": 2603,
+            "range": "± 113",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse comment only",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile empty ush program",
+            "value": 1950,
+            "range": "± 17",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile small ush program",
+            "value": 11238,
+            "range": "± 111",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile adt ush program",
+            "value": 36998,
+            "range": "± 260",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile 1000 functions",
+            "value": 11084430,
+            "range": "± 149568",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile typed shell interop",
+            "value": 217280,
+            "range": "± 4135",
             "unit": "ns/iter"
           }
         ]
