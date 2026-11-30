@@ -1,6 +1,6 @@
 use std::{
     fs,
-    os::unix::net::UnixListener,
+    os::unix::{fs::PermissionsExt, net::UnixListener},
     path::Path,
     process::{Command, Output},
 };
@@ -31,7 +31,7 @@ fn run(shell: &str, source: &str, host: &str) -> Output {
     let dir = tempdir().unwrap();
     let _socket = UnixListener::bind(dir.path().join("socket")).unwrap();
     let script = compile(dir.path(), source, shell);
-    Command::new(shell)
+    shell_command(shell)
         .arg(script)
         .current_dir(dir.path())
         .env("USH_RUNTIME", host)
@@ -40,10 +40,19 @@ fn run(shell: &str, source: &str, host: &str) -> Output {
         .unwrap()
 }
 
+fn shell_command(shell: &str) -> Command {
+    let mut command = Command::new(shell);
+    // nix-darwin's /etc/zshenv replaces PATH unless RCS is off.
+    if shell == "zsh" {
+        command.arg("-f");
+    }
+    command
+}
+
 fn each_shell(mut check: impl FnMut(&str)) {
     let mut ran = 0;
     for shell in ["sh", "bash", "zsh"] {
-        if Command::new(shell).arg("-c").arg(":").status().is_ok() {
+        if shell_command(shell).arg("-c").arg(":").status().is_ok() {
             ran += 1;
             check(shell);
         }
@@ -136,6 +145,39 @@ fn missing_runtime_does_not_affect_portable_programs() {
 }
 
 #[test]
+fn zsh_startup_files_do_not_replace_the_path_programs_run_with() {
+    if shell_command("zsh").args(["-c", ":"]).status().is_err() {
+        return;
+    }
+    let dir = tempdir().unwrap();
+    let bin = dir.path().join("bin");
+    fs::create_dir(&bin).unwrap();
+    let tool = bin.join("git");
+    fs::write(&tool, "#!/bin/sh\nprintf 'from check inputs\\n'\n").unwrap();
+    fs::set_permissions(&tool, fs::Permissions::from_mode(0o755)).unwrap();
+    fs::write(dir.path().join(".zshenv"), "export PATH=/missing\n").unwrap();
+    let script = compile(dir.path(), "use $bin::*\ngit --version\n", "zsh");
+    let mut path = vec![bin];
+    path.extend(std::env::split_paths(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    ));
+    let output = shell_command("zsh")
+        .arg(script)
+        .env("ZDOTDIR", dir.path())
+        .env("PATH", std::env::join_paths(path).unwrap())
+        .env_remove("__ETC_ZSHENV_SOURCED")
+        .env_remove("__NIX_DARWIN_SET_ENVIRONMENT_DONE")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.stdout, b"from check inputs\n");
+}
+
+#[test]
 fn runtime_protocol_rejects_invalid_versions_arities_and_operations() {
     for args in [
         vec!["v2", "ping"],
@@ -174,7 +216,6 @@ fn configured_runtime_paths_can_contain_spaces() {
 
 #[test]
 fn atomic_replacement_preserves_special_mode_bits_when_permitted() {
-    use std::os::unix::fs::PermissionsExt;
     let dir = tempdir().unwrap();
     let path = dir.path().join("atomic");
     fs::write(&path, "old").unwrap();
