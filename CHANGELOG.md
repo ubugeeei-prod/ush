@@ -26,6 +26,11 @@ project adheres to [Semantic Versioning][semver].
 - The std runtime tests of the `ush` CLI ran compiled programs under zsh with
   its startup configuration, so on nix-darwin they could lose the tools on
   PATH as the compiler tests did. They now start zsh the same way.
+- A range with a variable bound that builds a list, such as
+  `[i for i in 0..n]` or `let xs = 1..n`, stopped dash with "arithmetic
+  expression: expecting primary". The bounds went into `$(( ))` as quoted
+  words like `"${n}"`, which only bash and zsh accept there. They are now
+  read into variables first, so the arithmetic is POSIX.
 
 ## [0.20.2] — 2026-11-30
 

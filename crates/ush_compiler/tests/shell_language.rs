@@ -181,3 +181,23 @@ fn assertions_compare_source_types_before_erasure() {
     let error = UshCompiler.compile_source(source).unwrap_err();
     assert!(format!("{error:#}").contains("same type"), "{error:#}");
 }
+
+#[test]
+fn ranges_with_variable_bounds_build_lists_in_every_shell() {
+    let source = r#"
+let low = 1
+let high = 4
+let xs = [i for i in 0..high]
+print (xs.len())
+let ys = low..high
+for y in ys {
+  print y
+}
+let none = [i for i in high..low]
+print (none.len())
+"#;
+    support::each_program(source, |shell, _, (status, stdout, stderr)| {
+        assert_eq!(status, 0, "{shell}: {stderr}");
+        assert_eq!(stdout, "4\n1\n2\n3\n0\n", "{shell}");
+    });
+}
