@@ -95,9 +95,15 @@ pub(super) fn emit_sequence(
             )?;
             let index = state.temp_var("range_index");
             let current = state.temp_var("range_current");
-            out.push_str(&format!("{target}__len=$(({end} - {start}))\n[ \"${{{target}__len}}\" -ge 0 ] || {target}__len=0\n"));
-            out.push_str(&format!("{index}=0\n{current}={start}\n"));
-            out.push_str(&format!("while [ \"$${current}\" -lt {end} ]; do\n").replace("$$", "$"));
+            let stop = state.temp_var("range_end");
+            // The bounds are shell words such as `"${n}"`, which `$(( ))`
+            // in dash rejects, so arithmetic reads them by name.
+            out.push_str(&format!("{current}={start}\n{stop}={end}\n"));
+            out.push_str(&format!("{target}__len=$(({stop} - {current}))\n[ \"${{{target}__len}}\" -ge 0 ] || {target}__len=0\n"));
+            out.push_str(&format!("{index}=0\n"));
+            out.push_str(
+                &format!("while [ \"$${current}\" -lt \"$${stop}\" ]; do\n").replace("$$", "$"),
+            );
             out.push_str(
                 &format!("  eval \"{target}__$${index}=\\\"$${current}\\\"\"\n").replace("$$", "$"),
             );
