@@ -31,6 +31,13 @@ project adheres to [Semantic Versioning][semver].
   expression: expecting primary". The bounds went into `$(( ))` as quoted
   words like `"${n}"`, which only bash and zsh accept there. They are now
   read into variables first, so the arithmetic is POSIX.
+- A script argument named like a `ush` subcommand ran that subcommand
+  instead of reaching the script: `ush a.ush check` printed the usage of
+  `ush check`, and `ush a.ush test x` looked for test files. A shebang
+  script called as `./a.ush check` hit the same. Every word after the
+  script is now its argument, as in `sh` and `bash`, including `--` and
+  flags such as `--plain` or `--version`; options before the script still
+  apply to `ush`.
 
 ## [0.20.2] — 2026-11-30
 

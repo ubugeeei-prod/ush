@@ -1,6 +1,6 @@
-use std::path::PathBuf;
+use std::{ffi::OsString, path::PathBuf};
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand, error::ErrorKind};
 
 #[derive(Debug, Parser)]
 #[command(name = "ush", version, about = "ush (ubugeeei shell)")]
@@ -86,16 +86,22 @@ pub struct Cli {
     #[command(subcommand)]
     pub action: Option<Action>,
 
-    /// `.ush` or `.sh` script to execute (positional).
-    #[arg(value_name = "SCRIPT")]
-    pub script: Option<PathBuf>,
-
-    /// Arguments forwarded to the script as `$1`, `$2`, ….
+    // One positional: clap matches subcommand names on the first word of
+    // every positional, so a separate ARGS would let script arguments be
+    // taken as subcommands.
+    /// `.ush` or `.sh` script to execute, then the arguments forwarded
+    /// to it as `$1`, `$2`, ….
     #[arg(
-        value_name = "ARGS",
-        allow_hyphen_values = true,
+        value_names = ["SCRIPT", "ARGS"],
+        num_args = 1..,
         trailing_var_arg = true
     )]
+    invocation: Vec<OsString>,
+
+    #[arg(skip)]
+    pub script: Option<PathBuf>,
+
+    #[arg(skip)]
     pub script_args: Vec<String>,
 }
 
@@ -116,6 +122,20 @@ impl Cli {
 
         let mut cli = Self::parse();
         cli.login |= argv0_is_login;
+        let mut invocation = std::mem::take(&mut cli.invocation).into_iter();
+        cli.script = invocation.next().map(PathBuf::from);
+        cli.script_args = invocation
+            .map(|arg| {
+                arg.into_string().unwrap_or_else(|arg| {
+                    Self::command()
+                        .error(
+                            ErrorKind::InvalidUtf8,
+                            format!("script argument is not UTF-8: {}", arg.display()),
+                        )
+                        .exit()
+                })
+            })
+            .collect();
         cli
     }
 

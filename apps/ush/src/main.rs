@@ -40,10 +40,6 @@ fn run() -> Result<()> {
         return Ok(());
     }
 
-    if script_docs::handle_raw_doc_request()? {
-        return Ok(());
-    }
-
     let cli = Cli::parse_argv();
     let config = UshConfig::load(cli.config.as_deref())?;
 
