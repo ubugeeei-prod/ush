@@ -186,6 +186,10 @@ pub(super) fn hoist_call(
     inside_function: bool,
     out: &mut OutputBuffer,
 ) -> Result<Call> {
+    let comparing = call.name == "std::test::assert_eq";
+    if comparing {
+        super::stdlib::testing::check_eq(call, env, functions, impls, enums)?;
+    }
     let mut prepared = call.clone();
     for arg in &mut prepared.args {
         if call.name == "std::io::echo"
@@ -220,6 +224,11 @@ pub(super) fn hoist_call(
                 inside_function,
                 out,
             )?;
+            if comparing {
+                arg.expr =
+                    super::stdlib::testing::encode_arg(binding, env, state, inside_function, out)?;
+                continue;
+            }
             let temp = state.temp_var("argument");
             env.insert(temp.clone(), binding);
             arg.expr = Expr::Var(temp);

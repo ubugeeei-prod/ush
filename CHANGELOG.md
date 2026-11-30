@@ -17,6 +17,12 @@ project adheres to [Semantic Versioning][semver].
   the length, and `ush check` passed. The language has no `-` or `*`
   operator, so such an expression is now rejected at compile time, as
   `5 - 1` already was.
+- `assert_eq` on two enum or record values passed even when they differed,
+  printing `__ush_walk_record_1_P: command not found`, in a program where no
+  function takes or returns that type. The assertion used the helper that
+  encodes such a value without asking for it to be generated. It now asks for
+  it, and a failed encoding stops the script instead of comparing two empty
+  words.
 
 ## [0.20.2] — 2026-11-30
 

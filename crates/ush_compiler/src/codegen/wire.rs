@@ -67,6 +67,25 @@ pub(crate) fn register(ty: &Type, state: &mut CodegenState) {
     }
 }
 
+/// Encode `prefix` into a fresh scalar, aborting when the walk fails so a
+/// partial encoding is never mistaken for a value.
+pub(crate) fn capture(
+    ty: &Type,
+    prefix: &str,
+    state: &mut CodegenState,
+    inside_function: bool,
+    out: &mut OutputBuffer,
+) -> crate::types::AstString {
+    register(ty, state);
+    let temp = state.temp_var("encoded");
+    out.push_str(&format!(
+        "{temp}={} || {} \"$?\"\n",
+        encode(ty, prefix),
+        if inside_function { "return" } else { "exit" }
+    ));
+    temp
+}
+
 pub(crate) fn copy(
     ty: &Type,
     source: &str,

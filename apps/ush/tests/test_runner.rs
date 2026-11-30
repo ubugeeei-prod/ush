@@ -138,3 +138,37 @@ fn assertions_require_an_import_and_matching_types() {
         );
     }
 }
+
+#[test]
+fn structured_assertions_fail_when_values_differ() {
+    let dir = tempdir().unwrap();
+    let source = dir.path().join("structured.ush");
+    fs::write(
+        &source,
+        r#"
+use std::test::assert_eq
+enum P {
+  None,
+  At(String),
+}
+type R {
+  a: Bool,
+}
+test "enum" {
+  assert_eq (P::At("a")) (P::At("b"))
+}
+test "record" {
+  assert_eq (R { a: true }) (R { a: false })
+}
+test "equal" {
+  assert_eq (P::At("a")) (P::At("a"))
+}
+"#,
+    )
+    .unwrap();
+    let output = ush().arg("test").arg(&source).output().unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(1), "{stdout}");
+    assert!(stdout.contains("1 passed; 2 failed"), "{stdout}");
+    assert!(!stdout.contains("not found"), "{stdout}");
+}
