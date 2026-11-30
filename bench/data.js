@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796005613598,
+  "lastUpdate": 1796007285850,
   "repoUrl": "https://github.com/ubugeeei-prod/ush",
   "entries": {
     "Criterion microbenchmarks": [
@@ -9023,6 +9023,156 @@ window.BENCHMARK_DATA = {
             "name": "compile typed shell interop",
             "value": 218755,
             "range": "± 4209",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ubuge1122@gmail.com",
+            "name": "ubugeeei",
+            "username": "ubugeeei"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e7197c1e9995ad60de1f99d1bf0d7a2f574cbd16",
+          "message": "chore(release): prepare v0.20.3 (#211)\n\nRelease the parser, assert_eq, range, script argument and diagnostic fixes since v0.20.2.",
+          "timestamp": "2026-11-30T11:49:03+09:00",
+          "tree_id": "ce69d80434b82b8c11e99f9e5d20d76eedf95032",
+          "url": "https://github.com/ubugeeei-prod/ush/commit/e7197c1e9995ad60de1f99d1bf0d7a2f574cbd16"
+        },
+        "date": 1796007285054,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "parse pipeline with helper",
+            "value": 1419,
+            "range": "± 65",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/bare command",
+            "value": 230,
+            "range": "± 7",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/command with flags",
+            "value": 541,
+            "range": "± 4",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/long argument list",
+            "value": 1163,
+            "range": "± 19",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/assignments",
+            "value": 1167,
+            "range": "± 11",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse native line/quoted arguments",
+            "value": 1088,
+            "range": "± 9",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse fallback line/redirect",
+            "value": 208,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse fallback line/command substitution",
+            "value": 139,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse fallback line/shell keyword",
+            "value": 243,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse fallback line/subshell",
+            "value": 125,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse and-or list/boolean chain",
+            "value": 1252,
+            "range": "± 10",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse and-or list/sequence",
+            "value": 1136,
+            "range": "± 10",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse and-or list/or fallback",
+            "value": 1055,
+            "range": "± 17",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse with alias table",
+            "value": 735,
+            "range": "± 4",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse long pipeline",
+            "value": 2574,
+            "range": "± 175",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "parse comment only",
+            "value": 20,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile empty ush program",
+            "value": 1791,
+            "range": "± 21",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile small ush program",
+            "value": 10195,
+            "range": "± 50",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile adt ush program",
+            "value": 33396,
+            "range": "± 150",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile 1000 functions",
+            "value": 11146051,
+            "range": "± 78859",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "compile typed shell interop",
+            "value": 179865,
+            "range": "± 2667",
             "unit": "ns/iter"
           }
         ]
